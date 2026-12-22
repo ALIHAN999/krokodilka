@@ -1,6 +1,8 @@
 services:
-  krokodilka-server:
-    build: ./server
+  krokodilka:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
     ports:
       - "8080:8080"
     environment:

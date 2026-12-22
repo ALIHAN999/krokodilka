@@ -2,11 +2,14 @@
  * Адрес игрового сервера (WebSocket).
  *
  * Приоритет: параметр ?ws=... → сохранённое значение → авто-определение.
- * Для продакшена замени SERVER_URL на адрес своего сервера, например:
- *   wss://krokodilka.example.com
+ *
+ * По умолчанию клиент подключается к тому же адресу, с которого открыт сам
+ * (сервер «Крокодилки» раздаёт и клиент, и WebSocket на одном порту).
+ * Если клиент и сервер размещены на разных хостингах — задай адрес сервера
+ * константой SERVER_URL ниже, кнопкой «Адрес сервера» или параметром ?ws=...
  */
 
-const SERVER_URL = 'ws://localhost:8080'; // ← адрес по умолчанию для локального запуска
+const SERVER_URL = ''; // например: 'wss://krokodilka.example.com'
 
 function resolveWsUrl() {
   const fromParam = new URLSearchParams(location.search).get('ws');
@@ -21,7 +24,10 @@ function resolveWsUrl() {
     location.hostname === '0.0.0.0';
   if (local) return `ws://${location.hostname}:8080`;
 
-  return SERVER_URL;
+  if (SERVER_URL) return SERVER_URL;
+
+  // Тот же адрес, с которого открыт клиент (клиент и сервер на одном хостинге)
+  return `${location.protocol === 'https:' ? 'wss://' : 'ws://'}${location.host}`;
 }
 
 export const WS_URL = resolveWsUrl();
