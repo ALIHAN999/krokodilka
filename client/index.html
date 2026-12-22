@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#19191A">
+  <meta name="description" content="Крокодилка — онлайн-игра для VK: один рисует загаданное слово, а остальные угадывают.">
+  <title>Крокодилка — рисуй и угадывай</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%8A%3C/text%3E%3C/svg%3E">
+  <!-- VK Bridge для интеграции с клиентом VK (безопасно работает и в обычном браузере) -->
+  <script src="https://unpkg.com/@vkontakte/vk-bridge@2.4.5/dist/browser.min.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ===== Главный экран ===== -->
+    <section id="screen-main" class="screen active">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="64" height="64">
+            <rect x="4" y="4" width="40" height="40" rx="12" fill="#2C2D2E"/>
+            <path d="M15 33 L29 19 L33 23 L19 37 L13 39 Z" fill="#71AAEB"/>
+            <path d="M29 19 L32 16 L36 20 L33 23 Z" fill="#F77F00"/>
+            <path d="M15 33 L13 39 L19 37 Z" fill="#E1E3E6"/>
+          </svg>
+        </div>
+        <h1>Крокодилка</h1>
+        <p class="tagline">Один рисует загаданное слово — все остальные угадывают.<br>Прямо в группе VK.</p>
+      </div>
+
+      <div class="card">
+        <label class="field-label" for="name-input">Твоё имя</label>
+        <input id="name-input" maxlength="24" autocomplete="off" placeholder="Например, Маша">
+        <img id="avatar" class="avatar hidden" alt="" width="48" height="48">
+
+        <button id="btn-create" class="btn btn-primary btn-big">Создать комнату</button>
+
+        <div class="divider"><span>или войти по коду</span></div>
+
+        <div class="join-row">
+          <input id="code-input" class="code-input" maxlength="4" autocomplete="off"
+                 placeholder="Код" autocapitalize="characters" inputmode="text">
+          <button id="btn-join" class="btn btn-secondary">Войти</button>
+        </div>
+
+        <button id="btn-server" class="link-btn" type="button">Адрес сервера</button>
+      </div>
+
+      <p class="foot">Игра для VK Mini Apps · <a href="https://github.com/ALIHAN999/krokodilka" target="_blank" rel="noopener">GitHub</a></p>
+    </section>
+
+    <!-- ===== Лобби ===== -->
+    <section id="screen-lobby" class="screen">
+      <header class="bar">
+        <button id="btn-leave-lobby" class="icon-btn" type="button" aria-label="Выйти">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5 L7 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <h2>Лобби</h2>
+        <span class="bar-spacer"></span>
+      </header>
+
+      <div class="card code-card">
+        <div class="code-label">Код комнаты — отправь друзьям</div>
+        <button id="room-code" class="code-value" type="button" title="Скопировать код">— — — —</button>
+        <div class="code-hint">Нажми на код, чтобы скопировать</div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Игроки <span id="players-count">(0/10)</span></h3>
+        <ul id="lobby-players" class="players"></ul>
+        <p id="lobby-hint-min" class="muted small">Нужно минимум двое, чтобы начать.</p>
+      </div>
+
+      <div class="card" id="lobby-settings">
+        <h3 class="card-title">Настройки</h3>
+        <label class="setting-row">
+          <span>Время на рисунок</span>
+          <select id="set-time">
+            <option value="60">60 сек</option>
+            <option value="90" selected>90 сек</option>
+            <option value="120">120 сек</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <span>Кругов рисования</span>
+          <select id="set-rounds">
+            <option value="1">1 круг</option>
+            <option value="2" selected>2 круга</option>
+            <option value="3">3 круга</option>
+          </select>
+        </label>
+      </div>
+
+      <button id="btn-start" class="btn btn-primary btn-big">Начать игру</button>
+      <p id="lobby-wait" class="muted hidden">Ждём, когда ведущий начнёт игру…</p>
+    </section>
+
+    <!-- ===== Игра ===== -->
+    <section id="screen-game" class="screen">
+      <header class="game-head">
+        <div class="gh-top">
+          <span id="turn-info" class="turn-info">Ход 1/8</span>
+          <span id="artist-line" class="artist-line">Рисует: …</span>
+          <span id="timer" class="timer">90</span>
+        </div>
+        <div id="word-line" class="word-line" aria-live="polite">• • •</div>
+        <div id="word-hint" class="word-hint"></div>
+      </header>
+
+      <div class="canvas-wrap">
+        <canvas id="board"></canvas>
+      </div>
+
+      <!-- Панель художника -->
+      <div id="panel-artist" class="panel artist-panel hidden">
+        <div class="tools-row">
+          <div id="colors" class="colors" role="toolbar" aria-label="Цвета"></div>
+          <div id="sizes" class="sizes" role="toolbar" aria-label="Толщина"></div>
+        </div>
+        <div class="tools-row">
+          <button id="tool-eraser" class="tool-btn" type="button">Ластик</button>
+          <button id="btn-undo" class="tool-btn" type="button">Отменить</button>
+          <button id="btn-clear" class="tool-btn" type="button">Очистить</button>
+          <button id="btn-skip" class="tool-btn danger" type="button">Пропустить</button>
+        </div>
+      </div>
+
+      <!-- Панель отгадывающего: чат -->
+      <div id="panel-guesser" class="panel chat-panel hidden">
+        <ul id="chat" class="chat"></ul>
+        <div id="guessed-note" class="chat-note hidden">Ты угадал слово! Теперь общайся только с теми, кто уже угадал.</div>
+        <form id="chat-form" class="chat-form" autocomplete="off">
+          <input id="chat-input" placeholder="Что здесь нарисовано?" maxlength="100" autocomplete="off">
+          <button class="btn btn-secondary" type="submit" aria-label="Отправить">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 12 L21 3 L14 21 L11 14 Z" fill="currentColor"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== Оверлеи ===== -->
+    <div id="overlay" class="overlay hidden"><div id="overlay-card" class="overlay-card"></div></div>
+    <div id="reconnect" class="overlay hidden">
+      <div class="overlay-card small">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Переподключение к игре…</p>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
