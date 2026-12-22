@@ -3,7 +3,7 @@
  * Экраны: главная → лобби → игра. Общение с сервером — через WebSocket.
  */
 
-import { WS_URL, saveServerUrl } from './config.js';
+import { WS_URL } from './config.js';
 import { vkInit, vkProfile, vkShare, isVk } from './vk.js';
 import { Net } from './net.js';
 import { Board, PALETTE, SIZES } from './board.js';
@@ -80,15 +80,6 @@ function bindUi() {
 
   $('#btn-create').addEventListener('click', () => enterRoom('create'));
   $('#btn-join').addEventListener('click', () => enterRoom('join'));
-
-  $('#btn-server').addEventListener('click', () => {
-    const cur = localStorage.getItem('krok_server') || WS_URL;
-    const v = prompt('Адрес игрового сервера (WebSocket),\nнапример: wss://krokodilka.example.com', cur);
-    if (v != null && v.trim()) {
-      saveServerUrl(v.trim());
-      location.reload();
-    }
-  });
 
   $('#btn-leave-lobby').addEventListener('click', leaveRoom);
 
@@ -203,7 +194,7 @@ async function enterRoom(kind) {
   try {
     await net.connect();
   } catch (e) {
-    ui.toast('Не удалось подключиться к серверу. Проверь «Адрес сервера».');
+    ui.toast('Не удалось подключиться к серверу. Попробуй ещё раз.');
     return;
   }
 

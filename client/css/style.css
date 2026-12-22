@@ -53,12 +53,6 @@ html, body {
 .btn-secondary { background: var(--card-2); }
 .btn-big { width: 100%; padding: 14px 16px; font-size: 17px; margin-top: 14px; }
 
-.link-btn {
-  background: none; border: none; color: var(--muted);
-  font-size: 13px; text-decoration: underline dotted;
-  margin: 14px auto 0; display: block; cursor: pointer; padding: 4px;
-}
-
 input, select {
   width: 100%;
   background: var(--card-2);

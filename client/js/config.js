@@ -1,12 +1,12 @@
 /**
  * Адрес игрового сервера (WebSocket).
  *
- * Приоритет: параметр ?ws=... → сохранённое значение → авто-определение.
+ * Приоритет: параметр ?ws=... → авто-определение.
  *
  * По умолчанию клиент подключается к тому же адресу, с которого открыт сам
  * (сервер «Крокодилки» раздаёт и клиент, и WebSocket на одном порту).
  * Если клиент и сервер размещены на разных хостингах — задай адрес сервера
- * константой SERVER_URL ниже, кнопкой «Адрес сервера» или параметром ?ws=...
+ * константой SERVER_URL ниже или параметром ?ws=...
  */
 
 const SERVER_URL = ''; // например: 'wss://krokodilka.example.com'
@@ -14,9 +14,6 @@ const SERVER_URL = ''; // например: 'wss://krokodilka.example.com'
 function resolveWsUrl() {
   const fromParam = new URLSearchParams(location.search).get('ws');
   if (fromParam) return fromParam;
-
-  const saved = localStorage.getItem('krok_server');
-  if (saved) return saved;
 
   const local =
     location.hostname === 'localhost' ||
@@ -31,9 +28,3 @@ function resolveWsUrl() {
 }
 
 export const WS_URL = resolveWsUrl();
-
-export function saveServerUrl(url) {
-  const clean = String(url || '').trim();
-  if (!clean) return;
-  localStorage.setItem('krok_server', clean);
-}
