@@ -73,8 +73,6 @@ select option { background: var(--card); color: var(--text); }
 .brand { text-align: center; padding: 28px 0 8px; }
 .brand h1 { font-size: 34px; margin: 12px 0 6px; letter-spacing: .5px; }
 .tagline { color: var(--muted); font-size: 14px; margin: 0 auto; max-width: 340px; }
-.logo svg { display: block; margin: 0 auto; }
-
 .card {
   background: var(--card);
   border-radius: var(--radius);
