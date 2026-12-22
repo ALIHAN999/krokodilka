@@ -37,6 +37,7 @@ html, body {
 .hidden { display: none !important; }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
+.nowrap { white-space: nowrap; }
 
 /* ---------- Кнопки и поля ---------- */
 .btn {
